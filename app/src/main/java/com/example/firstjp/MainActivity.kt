@@ -2,6 +2,7 @@ package com.example.firstjp
 
 import android.graphics.drawable.shapes.OvalShape
 import android.os.Bundle
+import android.util.Patterns
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -23,9 +24,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.Login
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.sharp.Visibility
@@ -90,257 +93,137 @@ class MainActivity : ComponentActivity() {
     @Preview(showBackground = true)
     @Composable
     fun Greeting() {
-        TextFieldScreen()
+        LoginScreen()
     }
 
     @Composable
-    fun TextFieldScreen() {
+    private fun LoginScreen() {
         Column(
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(8.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(8.dp, top = 30.dp)
         ) {
-            OutlineTextFieldExample()
-            TextFieldExample()
-            BasicTextFieldExample()
-        }
-    }
+            val email = rememberSaveable {
+                mutableStateOf("")
+            }
+            val passwd = rememberSaveable {
+                mutableStateOf("")
+            }
+            val notifyText = rememberSaveable {
+                mutableStateOf("")
+            }
 
-    @Composable
-    private fun OutlineTextFieldExample() {
-        val stateTextField = rememberSaveable {
-            mutableStateOf("")
-        }
-
-        OutlinedTextField(
-            modifier = Modifier
-                .padding(bottom = 10.dp)
-                .fillMaxWidth(),
-            maxLines = 2,
-            textStyle = TextStyle(
-                color = colorResource(id = R.color.purple_700),
-                fontSize = 24.sp,
-                fontStyle = FontStyle.Italic
-            ),
-            trailingIcon = {
-                IconButton(onClick = {}) {
-                    Icon(imageVector = Icons.Filled.Done, contentDescription = null)
+            NotifyText(text = notifyText.value)
+            EmailTextField(text = email.value) {
+                email.value = it
+            }
+            PasswordTextField(text = passwd.value) {
+                passwd.value = it
+            }
+            LoginButton {
+                if (checkEmailFormat(email.value) && passwd.value.isNotEmpty()) {
+                    notifyText.value = "Login successfully! Welcome ${email.value}"
+                } else {
+                    notifyText.value = "Incorrect format or email/password is empty!"
                 }
-            },
-            label = { Text(text = "This is an Outline Text Field") },
-            value = stateTextField.value,
-            onValueChange = { stateTextField.value = it }
-        )
-    }
-
-    @Composable
-    private fun TextFieldExample() {
-        val stateTextField = rememberSaveable {
-            mutableStateOf("")
+            }
         }
-        val rainbow = listOf(
-            Color(0xFFFF0000), // Red
-            Color(0xFFFF7F00), // Orange
-            Color(0xFFFFFF00), // Yellow
-            Color(0xFF00FF00), // Green
-            Color(0xFF0000FF), // Blue
-            Color(0xFF4B0082), // Indigo
-            Color(0xFF8B00FF)  // Violet
-        )
-        val brush = remember {
-            Brush.linearGradient(rainbow)
-        }
-        val visualTransformation = remember {
-            mutableStateOf<VisualTransformation>(PasswordVisualTransformation())
-        }
-
-        Row {
-            TextField(
-                modifier = Modifier
-                    .padding(bottom = 10.dp)
-                    .weight(1f)
-                    .fillMaxWidth(),
-                textStyle = TextStyle(
-                    brush = brush
-                ),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password
-                ),
-                visualTransformation = visualTransformation.value,
-                label = { Text(text = "This is a Text Field") },
-                value = stateTextField.value,
-                onValueChange = { stateTextField.value = it }
-            )
-            Icon(
-                imageVector = checkVisualTextField(visualTransformation.value),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(29.dp)
-                    .align(alignment = Alignment.CenterVertically)
-                    .clickable {
-                        if (visualTransformation.value is PasswordVisualTransformation) {
-                            visualTransformation.value = VisualTransformation.None
-                        } else {
-                            visualTransformation.value = PasswordVisualTransformation()
-                        }
-                    }
-            )
-        }
-    }
-
-    @Composable
-    private fun BasicTextFieldExample() {
-        val stateTextField = rememberSaveable {
-            mutableStateOf("Here")
-        }
-        BasicTextField(
-            modifier = Modifier
-                .padding(bottom = 10.dp)
-                .fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Ascii,
-                capitalization = KeyboardCapitalization.Words
-            ),
-            value = stateTextField.value,
-            onValueChange = { stateTextField.value = it }
-        )
     }
 
     @OptIn(ExperimentalFoundationApi::class)
     @Composable
-    fun ButtonSample(fullName: String, onValueChange: (String) -> Unit) {
-        Column(
+    private fun NotifyText(text: String) {
+        Text(
+            text = text,
+            style = TextStyle(
+                fontSize = 24.sp,
+                color = colorResource(id = R.color.purple_200),
+                fontWeight = FontWeight.Bold
+            ),
             modifier = Modifier
-                .fillMaxSize()
-                .background(colorResource(id = R.color.teal_200)),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            val fullNameLocal = rememberSaveable {
-                mutableStateOf("")
-            }
-
-            val maxLines = rememberSaveable {
-                mutableIntStateOf(3)
-            }
-
-            val action = rememberSaveable {
-                mutableStateOf("View More")
-            }
-            Text(
-                text = "Jetpack compose".repeat(25),
-                maxLines = maxLines.value,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .padding(5.dp)
-                    .border(
-                        width = 1.dp,
-                        shape = RoundedCornerShape(10.dp),
-                        color = Color.Yellow
-                    )
+                .padding(bottom = 9.dp)
+                .basicMarquee(
+                iterations = Int.MAX_VALUE,
+                animationMode = MarqueeAnimationMode.Immediately
             )
+        )
+    }
 
-            //Text button
-            TextButton(
-                onClick = {
-                    maxLines.intValue = if (maxLines.intValue == 3) {
-                        action.value = "Collapse"
-                        Int.MAX_VALUE
+    @Composable
+    private fun EmailTextField(text: String, onTextChanged: (String) -> Unit) {
+        OutlinedTextField(
+            label = { Text(text = "Enter your email") },
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Email
+            ),
+            value = text,
+            onValueChange = onTextChanged
+        )
+    }
+
+    @Composable
+    private fun PasswordTextField(text: String, onTextChanged: (String) -> Unit) {
+        val isVisibilityPasswd = remember {
+            mutableStateOf(false)
+        }
+
+        val visualTransformation = remember {
+            mutableStateOf<VisualTransformation>(PasswordVisualTransformation())
+        }
+
+        OutlinedTextField(
+            label = { Text(text = "Enter your password") },
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Password
+            ),
+            trailingIcon = {
+                IconButton(onClick = {
+                    isVisibilityPasswd.value = !isVisibilityPasswd.value
+                    if (!isVisibilityPasswd.value) {
+                        visualTransformation.value = PasswordVisualTransformation()
                     } else {
-                        action.value = "View More"
-                        3
+                        visualTransformation.value = VisualTransformation.None
                     }
-                },
-                modifier = Modifier
-                    .padding(10.dp)
-                    .align(Alignment.End),
-            ) {
-                Icon(imageVector = Icons.Filled.Done, contentDescription = null)
-                Spacer(modifier = Modifier.padding(5.dp))
-                Text(text = action.value)
-            }
-
-            Text(
-                text = "Hello $fullName!",
-                modifier = Modifier.basicMarquee(
-                    iterations = Int.MAX_VALUE,
-                    animationMode = MarqueeAnimationMode.Immediately
-                ),
-                style = TextStyle(
-                    fontSize = 30.sp,
-                    color = colorResource(id = R.color.white)
-                )
-            )
-            OutlinedTextField(
-                value = fullNameLocal.value,
-                onValueChange = { fullNameLocal.value = it },
-                label = {
-                    Text(
-                        text = stringResource(
-                            id = R.string.txt_hint
-                        )
+                }) {
+                    Icon(
+                        imageVector = checkVisibilityOfPasswd(isVisibilityPasswd.value),
+                        contentDescription = null
                     )
                 }
-            )
-            Column(
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                //Filled
-                Button(
-                    onClick = { onValueChange.invoke(fullNameLocal.value) },
-                    modifier = Modifier.padding(10.dp)
-                ) {
-                    Icon(imageVector = Icons.Filled.Done, contentDescription = null)
-                    Spacer(modifier = Modifier.padding(5.dp))
-                    Text(text = "Filled")
-                }
+            },
+            visualTransformation = visualTransformation.value,
+            value = text,
+            onValueChange = onTextChanged
+        )
+    }
 
-                //Elevated
-                ElevatedButton(
-                    onClick = { onValueChange.invoke(fullNameLocal.value) },
-                    modifier = Modifier
-                        .padding(10.dp)
-                        .shadow(3.dp, shape = RoundedCornerShape(19.dp))
-                ) {
-                    Icon(imageVector = Icons.Filled.Done, contentDescription = null)
-                    Spacer(modifier = Modifier.padding(5.dp))
-                    Text(text = "Elevated")
-                }
-                //Filled Tonal
-                FilledTonalButton(
-                    onClick = { onValueChange.invoke(fullNameLocal.value) },
-                    modifier = Modifier.padding(10.dp)
-                ) {
-                    Icon(imageVector = Icons.Filled.Done, contentDescription = null)
-                    Spacer(modifier = Modifier.padding(5.dp))
-                    Text(text = "Filled Tonal")
-                }
-
-                //Outline Button
-                OutlinedButton(
-                    onClick = { onValueChange.invoke(fullNameLocal.value) },
-                    modifier = Modifier.padding(10.dp),
-//                    colors = ButtonColors(contentColor = colorResource(id = R.color.purple_200),
-//                        disabledContentColor = colorResource(id = R.color.black),
-//                        containerColor = colorResource(id = R.color.purple_500),
-//                        disabledContainerColor = colorResource(id = R.color.purple_500))
-                ) {
-                    Icon(imageVector = Icons.Filled.Done, contentDescription = null)
-                    Spacer(modifier = Modifier.padding(5.dp))
-                    Text(text = "Outline Button")
-                }
-            }
+    @Composable
+    private fun LoginButton(onButtonClick: () -> Unit) {
+        Button(
+            modifier = Modifier.padding(top = 34.dp),
+            onClick = onButtonClick
+        ) {
+            Text(text = "Login")
+            Spacer(modifier = Modifier.padding(2.dp))
+            Icon(imageVector = Icons.AutoMirrored.Filled.Login, contentDescription = null)
         }
     }
 
-    private fun checkVisualTextField(visualTransformation: VisualTransformation): ImageVector {
-        return if (visualTransformation is PasswordVisualTransformation) {
-            Icons.Filled.Visibility
-        } else {
+    private fun checkVisibilityOfPasswd(value: Boolean): ImageVector {
+        return if (value)
             Icons.Filled.VisibilityOff
+        else
+            Icons.Filled.Visibility
+    }
+
+    private fun checkEmailFormat(email: String): Boolean {
+        if (email.contains("@")) {
+            return Patterns.EMAIL_ADDRESS.matcher(email).matches()
         }
+        return false
     }
 }
