@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
@@ -49,17 +50,24 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.firstjp.ui.theme.Green
+import com.example.firstjp.ui.theme.Purple40
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,85 +81,72 @@ class MainActivity : ComponentActivity() {
     @Preview(showBackground = true)
     @Composable
     fun Greeting() {
-        ImageScreen()
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            IntroduceZeztz()
+        }
     }
 
+
     @Composable
-    private fun ImageScreen() {
+    fun IntroduceZeztz() {
         val rainbow = listOf(
-            Color(0xFFFF0000), // Red
-            Color(0xFFFF7F00), // Orange
-            Color(0xFFFFFF00), // Yellow
-            Color(0xFF00FF00), // Green
-            Color(0xFF0000FF), // Blue
-            Color(0xFF4B0082), // Indigo
-            Color(0xFF8B00FF)  // Violet
+            colorResource(id = R.color.rainbow_red),
+            colorResource(id = R.color.rainbow_yellow),
+            colorResource(id = R.color.rainbow_orange),
+            colorResource(id = R.color.rainbow_blue),
+            colorResource(id = R.color.rainbow_green),
+            colorResource(id = R.color.rainbow_indigo),
+            colorResource(id = R.color.rainbow_violet)
         )
-        val rainbowBrush = remember {
-            Brush.sweepGradient(rainbow)
+        val brushRainbow = remember {
+            Brush.linearGradient(rainbow)
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Cyan)
-                .padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        Row(
+            modifier = Modifier.padding(dimensionResource(id = R.dimen.dimen_8dp))
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.noel),
-                contentDescription = null,
-                contentScale = ContentScale.Inside,
-                modifier = Modifier
-                    .padding(bottom = 8.dp)
-                    .weight(1f)
-            )
-
             Image(
                 painter = painterResource(id = R.drawable.zeztz),
                 contentDescription = null,
                 modifier = Modifier
-                    .width(200.dp)
-                    .height(200.dp)
-                    .padding(bottom = 8.dp)
+                    .weight(1f)
                     .clip(CircleShape)
-                    .border(BorderStroke(3.dp, rainbowBrush), CircleShape),
-
-                contentScale = ContentScale.FillBounds
+                    .size(dimensionResource(id = R.dimen.dimen_image_introduce))
+                    .border(
+                        BorderStroke(
+                            dimensionResource(id = R.dimen.dimen_4dp),
+                            brushRainbow
+                        ),
+                        CircleShape
+                    ),
+                contentScale = ContentScale.Crop
             )
 
-            Row {
-                Icon(
-                    imageVector = Icons.Filled.Email,
-                    contentDescription = null,
-                    modifier = Modifier.size(100.dp),
+            Text(
+                text = stringResource(id = R.string.txt_introduce_zeztz),
+                modifier = Modifier
+                    .padding(start = dimensionResource(id = R.dimen.dimen_4dp))
+                    .align(Alignment.CenterVertically)
+                    .border(
+                        dimensionResource(id = R.dimen.dimen_2dp),
+                        colorResource(id = R.color.purple_200),
+                        RoundedCornerShape(dimensionResource(id = R.dimen.dimen_8dp)),
+                    )
+                    .weight(2f),
+                fontFamily = FontFamily(
+                    Font(R.font.epunda_slab_bold, FontWeight.Bold),
+                    Font(R.font.epunda_slab_regular, FontWeight.Normal)
+                ),
+                style = TextStyle(
+                    fontSize = 24.sp,
+                    textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.Bold
                 )
-                Image(
-                    imageVector = ImageVector.vectorResource(id = R.drawable.ic_email),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(100.dp),
-                    contentScale = ContentScale.Fit
-                )
-            }
-
-            AsyncImage(
-                modifier = Modifier.background(Color.Red),
-                model = URL_IMAGE_1,
-                contentDescription = null,
-                placeholder = painterResource(id = R.drawable.loading),
-                contentScale = ContentScale.Inside,
-                error = painterResource(id = R.drawable.ic_launcher_background)
             )
         }
-    }
-
-    companion object {
-        const val URL_IMAGE_1 = "https://th.bing.com/th/id/R.3fe53" +
-                "2ccea39fb0f53d03dca9472f46e?rik=DETZiSPBKgT0Eg&riu=http" +
-                "%3a%2f%2fwww.pixelstalk.net%2fwp-content%2fuploads%2f2016%" +
-                "2f10%2fDoraemon-Wallpapers-HD.jpg&ehk=kUpnxKmCGBGG0jEM%2b" +
-                "iONn2%2b93zhUqlAWwFHG9p6dN0E%3d&risl=&pid=ImgRaw&r=0"
     }
 }

@@ -7,4 +7,12 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="rainbow_red">#FF0000</color>       <!-- Red -->
+    <color name="rainbow_orange">#FF7F00</color>    <!-- Orange -->
+    <color name="rainbow_yellow">#FFFF00</color>    <!-- Yellow -->
+    <color name="rainbow_green">#00FF00</color>     <!-- Green -->
+    <color name="rainbow_blue">#0000FF</color>      <!-- Blue -->
+    <color name="rainbow_indigo">#4B0082</color>    <!-- Indigo -->
+    <color name="rainbow_violet">#8B00FF</color>    <!-- Violet -->
+
 </resources>
