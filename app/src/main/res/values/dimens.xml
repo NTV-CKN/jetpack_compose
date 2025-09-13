@@ -5,4 +5,5 @@
     <dimen name="dimen_2dp">2dp</dimen>
     <dimen name="text_size_normal">24sp</dimen>
     <dimen name="dimen_image_introduce">200dp</dimen>
+    <dimen name="dimen_image_vector">100dp</dimen>
 </resources>

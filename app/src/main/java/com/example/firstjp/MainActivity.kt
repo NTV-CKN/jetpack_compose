@@ -1,73 +1,69 @@
 package com.example.firstjp
 
+import android.annotation.SuppressLint
+import android.net.Uri
 import android.os.Bundle
-import android.util.Patterns
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.ManagedActivityResultLauncher
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.MarqueeAnimationMode
-import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Login
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.ImportExport
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.BottomAppBarScrollBehavior
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.firstjp.ui.theme.Green
-import com.example.firstjp.ui.theme.Purple40
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,67 +82,279 @@ class MainActivity : ComponentActivity() {
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxSize()
         ) {
-            IntroduceZeztz()
+            ScaffoldScreen()
         }
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
+    @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+    @Composable
+    fun ScaffoldScreen() {
+        val uriImage = remember {
+            mutableStateOf<Uri?>(null)
+        }
+
+        val launcherPickImage = rememberLauncherForActivityResult(
+            ActivityResultContracts.PickVisualMedia()
+        ) { uri ->
+            uriImage.value = uri
+        }
+
+        val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+        val nestedScrollConnection = scrollBehavior.nestedScrollConnection
+
+        Scaffold(
+            topBar = { MyLargeTopBar(scrollBehavior) },
+            bottomBar = { MyBottomBar() },
+            floatingActionButton = { MyFloatingButton(launcherPickImage) }
+        ) { paddingValue ->
+            val range = 0..100
+
+            LazyColumn(
+                modifier = Modifier
+                    .padding(paddingValue)
+                    .fillMaxSize()
+                    .nestedScroll(nestedScrollConnection),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+
+                item {
+                    AsyncImage(
+                        uriImage.value,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .padding(dimensionResource(id = R.dimen.dimen_8dp)),
+                        placeholder = painterResource(id = R.drawable.loading),
+                        error = painterResource(id = R.drawable.zeztz)
+                    )
+                }
+
+                item {
+                    Image(
+                        imageVector = Icons.Filled.FileUpload,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .padding(dimensionResource(id = R.dimen.dimen_8dp))
+                            .size(dimensionResource(id = R.dimen.dimen_image_vector))
+                            .clickable {
+                                launcherPickImage.launch(
+                                    PickVisualMediaRequest(mediaType = ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            },
+                        colorFilter = ColorFilter.tint(colorResource(id = R.color.rainbow_indigo))
+                    )
+                }
+
+                items(range.count(), key = { it }) {
+                    Text(
+                        text = "item at index: $it",
+                        modifier = Modifier.fillMaxWidth(),
+                        style = TextStyle(
+                            fontSize = 24.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
+            }
+        }
+    }
 
     @Composable
-    fun IntroduceZeztz() {
-        val rainbow = listOf(
-            colorResource(id = R.color.rainbow_red),
-            colorResource(id = R.color.rainbow_yellow),
-            colorResource(id = R.color.rainbow_orange),
-            colorResource(id = R.color.rainbow_blue),
-            colorResource(id = R.color.rainbow_green),
-            colorResource(id = R.color.rainbow_indigo),
-            colorResource(id = R.color.rainbow_violet)
-        )
-        val brushRainbow = remember {
-            Brush.linearGradient(rainbow)
-        }
-
-        Row(
-            modifier = Modifier.padding(dimensionResource(id = R.dimen.dimen_8dp))
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.zeztz),
-                contentDescription = null,
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(CircleShape)
-                    .size(dimensionResource(id = R.dimen.dimen_image_introduce))
-                    .border(
-                        BorderStroke(
-                            dimensionResource(id = R.dimen.dimen_4dp),
-                            brushRainbow
-                        ),
-                        CircleShape
-                    ),
-                contentScale = ContentScale.Crop
-            )
-
-            Text(
-                text = stringResource(id = R.string.txt_introduce_zeztz),
-                modifier = Modifier
-                    .padding(start = dimensionResource(id = R.dimen.dimen_4dp))
-                    .align(Alignment.CenterVertically)
-                    .border(
-                        dimensionResource(id = R.dimen.dimen_2dp),
-                        colorResource(id = R.color.purple_200),
-                        RoundedCornerShape(dimensionResource(id = R.dimen.dimen_8dp)),
-                    )
-                    .weight(2f),
-                fontFamily = FontFamily(
-                    Font(R.font.epunda_slab_bold, FontWeight.Bold),
-                    Font(R.font.epunda_slab_regular, FontWeight.Normal)
-                ),
-                style = TextStyle(
-                    fontSize = 24.sp,
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Bold
+    fun MyFloatingButton(
+        launcher: ManagedActivityResultLauncher<PickVisualMediaRequest, Uri?>
+    ) {
+        FloatingActionButton(
+            containerColor = Green,
+            contentColor = colorResource(id = R.color.rainbow_indigo),
+            onClick = {
+                launcher.launch(
+                    PickVisualMediaRequest(mediaType = ActivityResultContracts.PickVisualMedia.ImageOnly)
                 )
-            )
+            }
+        ) {
+            Icon(imageVector = Icons.Filled.FileUpload, contentDescription = null)
         }
+    }
+
+    @Composable
+    fun MyBottomBar() {
+        BottomAppBar(
+            actions = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    IconButton(
+                        modifier = Modifier.weight(1f),
+                        onClick = { /*TODO*/ }
+                    ) {
+                        Column {
+                            Icon(
+                                imageVector = Icons.Filled.Home,
+                                contentDescription = null,
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            )
+
+                            Text(text = "Home")
+                        }
+                    }
+                    IconButton(
+                        modifier = Modifier.weight(1f),
+                        onClick = { /*TODO*/ }
+                    ) {
+                        Column {
+                            Icon(
+                                imageVector = Icons.Filled.BarChart,
+                                contentDescription = null,
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            )
+
+                            Text(text = "Chart")
+                        }
+                    }
+                    IconButton(
+                        modifier = Modifier.weight(1f),
+                        onClick = { /*TODO*/ }
+                    ) {
+                        Column {
+                            Icon(
+                                imageVector = Icons.Filled.Settings,
+                                contentDescription = null,
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            )
+
+                            Text(text = "Setting")
+                        }
+                    }
+                }
+            },
+            containerColor = Green,
+            contentColor = colorResource(id = R.color.black),
+            modifier = Modifier.clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+        )
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun MyCenterAlignTopBar(scrollBehavior: TopAppBarScrollBehavior) {
+        CenterAlignedTopAppBar(
+            actions = {
+                IconButton(onClick = { /*TODO*/ }) {
+                    Icon(imageVector = Icons.Filled.Search, contentDescription = null)
+                }
+
+                IconButton(onClick = { /*TODO*/ }) {
+                    Icon(imageVector = Icons.Filled.MoreVert, contentDescription = null)
+                }
+            },
+            scrollBehavior = scrollBehavior,
+            navigationIcon = {
+                IconButton(
+                    content = {
+                        Icon(imageVector = Icons.Filled.ArrowBackIosNew, contentDescription = null)
+                    },
+                    onClick = {})
+            },
+            title = {
+                Text(text = stringResource(id = R.string.app_name))
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Green,
+                titleContentColor = colorResource(id = R.color.black),
+            )
+        )
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun MyMediumTopBar(scrollBehavior: TopAppBarScrollBehavior) {
+        MediumTopAppBar(
+            actions = {
+                IconButton(onClick = { /*TODO*/ }) {
+                    Icon(imageVector = Icons.Filled.Search, contentDescription = null)
+                }
+
+                IconButton(onClick = { /*TODO*/ }) {
+                    Icon(imageVector = Icons.Filled.MoreVert, contentDescription = null)
+                }
+            },
+            scrollBehavior = scrollBehavior,
+            navigationIcon = {
+                IconButton(
+                    content = {
+                        Icon(imageVector = Icons.Filled.ArrowBackIosNew, contentDescription = null)
+                    },
+                    onClick = {})
+            },
+            title = {
+                Text(text = stringResource(id = R.string.app_name))
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Green,
+                titleContentColor = colorResource(id = R.color.black),
+            )
+        )
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun MyLargeTopBar(scrollBehavior: TopAppBarScrollBehavior) {
+        LargeTopAppBar(
+            actions = {
+                IconButton(onClick = { /*TODO*/ }) {
+                    Icon(imageVector = Icons.Filled.Search, contentDescription = null)
+                }
+
+                IconButton(onClick = { /*TODO*/ }) {
+                    Icon(imageVector = Icons.Filled.ImportExport, contentDescription = null)
+                }
+                IconButton(onClick = { /*TODO*/ }) {
+                    Icon(imageVector = Icons.Filled.AccountCircle, contentDescription = null)
+                }
+
+                IconButton(onClick = { /*TODO*/ }) {
+                    Icon(imageVector = Icons.Filled.MoreVert, contentDescription = null)
+                }
+            },
+            scrollBehavior = scrollBehavior,
+            navigationIcon = {
+                IconButton(
+                    content = {
+                        Icon(imageVector = Icons.Filled.ArrowBackIosNew, contentDescription = null)
+                    },
+                    onClick = {})
+            },
+            title = {
+                Text(text = stringResource(id = R.string.app_name))
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Green,
+                titleContentColor = colorResource(id = R.color.black),
+            )
+        )
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun MyTopBar(scrollBehavior: TopAppBarScrollBehavior) {
+        TopAppBar(
+            scrollBehavior = scrollBehavior,
+            navigationIcon = {
+                IconButton(
+                    content = {
+                        Icon(imageVector = Icons.Filled.ArrowBackIosNew, contentDescription = null)
+                    },
+                    onClick = {})
+            },
+            title = {
+                Text(text = stringResource(id = R.string.app_name))
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Green,
+                titleContentColor = colorResource(id = R.color.black),
+            )
+        )
     }
 }
