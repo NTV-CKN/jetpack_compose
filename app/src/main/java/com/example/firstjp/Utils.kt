@@ -1,13 +1,21 @@
 package com.example.firstjp
 
-object Utils {
-    private val listItem = listOf(
-        BoundItem("Kamen Rider Zeztz", R.drawable.zeztz),
-        BoundItem("Kamen Rider Build", R.drawable.build),
-        BoundItem("Kamen Rider Geats", R.drawable.geats),
-        BoundItem("Kamen Rider OOO", R.drawable.ooo),
-        BoundItem("Kamen Rider Zero One", R.drawable.zero_one),
-    )
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 
-    fun getListItem() = listItem
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+
+object Utils {
+    @Composable
+    fun ShowSnackbar(
+        snackbarHostState: SnackbarHostState
+    ) {
+       SnackbarHost(
+           hostState = snackbarHostState,
+           modifier = Modifier.fillMaxWidth()
+       )
+    }
 }
