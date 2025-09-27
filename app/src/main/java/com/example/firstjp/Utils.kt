@@ -16,17 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 object Utils {
-    private val listBSMainScreen = listOf(
-        ItemBSMainScreen("Setting", Icons.Filled.Settings),
-        ItemBSMainScreen("Account", Icons.Filled.AccountCircle),
-        ItemBSMainScreen("Data", Icons.Filled.DataObject),
-        ItemBSMainScreen("Edit", Icons.Filled.Edit),
-        ItemBSMainScreen("Password", Icons.Filled.Password),
-        ItemBSMainScreen("Wifi", Icons.Filled.Wifi),
-        ItemBSMainScreen("LAN", Icons.Filled.Lan)
-    )
 
-    fun getListBSMainScreen() = listBSMainScreen
 
     @Composable
     fun ShowSnackbar(
