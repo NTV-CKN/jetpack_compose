@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.firstjp.Utils
 import com.example.firstjp.data.model.ItemTodo
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +30,13 @@ class DataStoreViewModel : ViewModel() {
 
     private val _notifyState = MutableStateFlow<String?>(null)
     val notifyState: StateFlow<String?> = _notifyState.asStateFlow()
+
+    private val _isLoading = MutableStateFlow<Boolean>(true)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    fun setLoading(isLoading: Boolean) {
+        _isLoading.value = isLoading
+    }
 
     fun setDarkMode(context: Context, isDarkMode: Boolean) {
         viewModelScope.launch {
@@ -76,7 +84,8 @@ class DataStoreViewModel : ViewModel() {
                         } catch (_: Exception) {
                         }
                     }
-
+                    delay(800)
+                    setLoading(false)
                     _listTodo.value = lst
                 }
             }

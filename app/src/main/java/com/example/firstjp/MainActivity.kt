@@ -6,7 +6,9 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -27,6 +29,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -53,6 +56,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -75,6 +79,7 @@ class MainActivity : ComponentActivity() {
             val listTodoState = dataStoreViewModel.listTodo.collectAsState()
             val darkModeState = dataStoreViewModel.isDarkMode.collectAsState()
             val notifyState = dataStoreViewModel.notifyState.collectAsState()
+            val isLoading = dataStoreViewModel.isLoading.collectAsState()
 
             LaunchedEffect(key1 = Unit) {
                 dataStoreViewModel.getListTodo(context)
@@ -90,6 +95,7 @@ class MainActivity : ComponentActivity() {
                     },
                     listTodoState = listTodoState,
                     notifyMsg = notifyState.value,
+                    isLoading = isLoading.value,
                     onDismissItemTodo = { id ->
                         dataStoreViewModel.removeItemTodo(id)
                     },
@@ -118,7 +124,8 @@ class MainActivity : ComponentActivity() {
         notifyMsg: String? = null,
         onDismissItemTodo: (Int) -> Unit = {},
         onItemTodoAdd: (ItemTodo) -> Unit = {},
-        onSaveMyTodo: () -> Unit = {}
+        onSaveMyTodo: () -> Unit = {},
+        isLoading: Boolean = true
     ) {
         val snackbarHostState = remember { SnackbarHostState() }
         val enableSave = remember {
@@ -186,6 +193,18 @@ class MainActivity : ComponentActivity() {
                 )
             }
         ) { paddingValues ->
+            if (isLoading) {
+                Box(modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.5f))) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center),
+                        color = MaterialTheme.colorScheme.surfaceTint,
+                        trackColor = Color.White
+                    )
+                }
+            }
+
             MainContent(
                 paddingValues = paddingValues,
                 listTodoState,

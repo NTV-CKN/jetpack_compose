@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Girl
 import androidx.compose.material.icons.filled.GroupWork
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LunchDining
+import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.NetworkPing
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.ScreenSearchDesktop
@@ -45,7 +46,8 @@ object Utils {
         ItemTodo(12, "Teamwork", Icons.Filled.GroupWork, Icons.Filled.Cancel),
         ItemTodo(13, "Sleep Early", Icons.Filled.FastForward, Icons.Filled.Cancel),
         ItemTodo(14, "Resolve Problem", Icons.Filled.Clear, Icons.Filled.Cancel),
-        ItemTodo(15, "Test", Icons.Filled.Quiz, Icons.Filled.Cancel)
+        ItemTodo(15, "Test", Icons.Filled.Quiz, Icons.Filled.Cancel),
+        ItemTodo(16, "Git/Github", Icons.Filled.ManageAccounts, Icons.Filled.Cancel)
     )
 
     fun getItemTodoById(id: Int): ItemTodo? {
